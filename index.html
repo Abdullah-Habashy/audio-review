@@ -1,7 +1,101 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>مراجعة التسجيلات الصوتية</title>
-<style>body{font-family:"Segoe UI",Tahoma,sans-serif;background:#f6f4ee;color:#1d2a2c;max-width:640px;margin:0 auto;padding:32px 16px;line-height:1.7}a{display:block;background:#fffdf8;border:1px solid #dcd8cc;border-radius:6px;padding:14px 16px;margin-bottom:8px;color:#0f6b63;font-weight:600;text-decoration:none}</style></head>
-<body><h1>مراجعة التسجيلات الصوتية</h1><p>اختار الملف اللي هتراجعه:</p>
-<a href="ep15p1/">حلقة 15 الأقوى، الجزء الأول (عامي)</a>
-</body></html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مراجعة الأصوات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f4ee; --sheet:#fffdf8; --ink:#1d2a2c; --muted:#66736f; --line:#dcd8cc;
+  --accent:#0f6b63; --on-accent:#ffffff; --flag:#c2412d; --flag-bg:#fbe3dc; --ok-bg:#dcefe9;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;
+    --paper:#121a1b; --sheet:#1a2526; --ink:#e9ece6; --muted:#97a5a0; --line:#2f3d3e;
+    --accent:#3fb8ab; --on-accent:#06201d; --flag:#ff8f79; --flag-bg:#4a221b; --ok-bg:#16342f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Alexandria","Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header{padding:24px 0 8px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.88rem;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.bar button{font:inherit;cursor:pointer;background:var(--sheet);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.bar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.ep{background:var(--sheet);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;padding:12px 14px}
+.ep h2{font-size:1rem;margin:0 0 8px;font-weight:700}
+.ep h2 small{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums;margin-inline-end:6px}
+a.f{display:flex;gap:10px;align-items:center;justify-content:space-between;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:10px 2px}
+a.f:hover .n{color:var(--accent)}
+a.f:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.n{font-weight:500}
+.n small{color:var(--muted);font-weight:400;direction:ltr;display:inline-block;margin-inline-start:8px;font-variant-numeric:tabular-nums}
+.st{font-size:.82rem;border-radius:99px;padding:3px 12px;white-space:nowrap;background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.st.free{background:var(--ok-bg);color:var(--accent);border-color:transparent}
+.st.working{background:var(--flag-bg);color:var(--flag);border-color:transparent}
+.st.done{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:24px;text-align:center}
+#upd{color:var(--muted);font-size:.8rem;min-height:1.3em;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مراجعة الأصوات</h1>
+    <p class="sub">اختار ملف متاح، احجزه باسمك، وعلّم على الكلمات اللي فيها خطأ. كل ملف بيراجعه شخص واحد.</p>
+  </header>
+  <div class="bar" id="bar" hidden>
+    <button type="button" data-f="all" aria-pressed="true">الكل</button>
+    <button type="button" data-f="free" aria-pressed="false">المتاح</button>
+    <button type="button" data-f="working" aria-pressed="false">شغال عليه حد</button>
+    <button type="button" data-f="done" aria-pressed="false">خلص</button>
+  </div>
+  <p id="upd" role="status"></p>
+  <div id="list"></div>
+</div>
+<script id="data" type="application/json">[{"key": "ep015p1", "ep": 15, "epName": "الأقوى", "part": "الجزء العامي", "dur": 275.4}]</script>
+<script>
+(function(){
+"use strict";
+var API="", files=JSON.parse(document.getElementById("data").textContent), st={}, filter="all", known=false;
+var list=document.getElementById("list"), upd=document.getElementById("upd");
+function fmt(t){t=Math.round(t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function state(k){return st[k]?st[k].state:"free"}
+function render(){
+  list.textContent="";
+  var eps=[],by={};
+  files.forEach(function(f){if(filter!=="all"&&state(f.key)!==filter)return;
+    if(!by[f.ep]){by[f.ep]={ep:f.ep,name:f.epName,items:[]};eps.push(by[f.ep])}by[f.ep].items.push(f)});
+  if(!eps.length){var e=document.createElement("div");e.className="empty";e.textContent=files.length?"مفيش ملفات بالحالة دي.":"لسه مفيش أصوات مرفوعة.";list.appendChild(e);return}
+  eps.forEach(function(g){
+    var d=document.createElement("section");d.className="ep";
+    var h=document.createElement("h2"),s=document.createElement("small");s.textContent="حلقة "+g.ep;h.appendChild(s);h.appendChild(document.createTextNode(g.name));d.appendChild(h);
+    g.items.forEach(function(f){
+      var a=document.createElement("a");a.className="f";a.href=f.key+"/";
+      var n=document.createElement("span");n.className="n";n.textContent=f.part;
+      var t=document.createElement("small");t.textContent=fmt(f.dur);n.appendChild(t);a.appendChild(n);
+      if(API){var b=document.createElement("span"),x=st[f.key],s=state(f.key);b.className="st "+(known?s:"");
+        b.textContent=!known?"…":s==="working"?"شغال عليه: "+x.by:s==="done"?"خلص · "+x.by+(x.notes?" · "+x.notes+" ملاحظة":""):"متاح";a.appendChild(b)}
+      d.appendChild(a)});
+    list.appendChild(d)});
+}
+function load(){
+  if(!API)return;
+  fetch(API+"?list=1").then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)throw 0;st=j.files||{};known=true;upd.textContent="";render();
+  }).catch(function(){upd.textContent="تعذر تحميل حالة الملفات. القائمة شغالة، بس الحالة مش ظاهرة."});
+}
+if(API){document.getElementById("bar").hidden=false;
+  document.getElementById("bar").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;filter=b.dataset.f;
+    [].forEach.call(this.children,function(c){c.setAttribute("aria-pressed",c===b)});render()});
+  setInterval(load,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)load()})}
+render();load();
+})();
+</script>
+</body>
+</html>
