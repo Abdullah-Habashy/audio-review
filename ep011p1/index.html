@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حلقة 11: أخطر من الساحر، الجزء العامي</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a manuscript sheet you proofread with a highlighter; fixed transport bar at the bottom, one-thumb reach. */
+:root{
+  --paper:#f6f4ee; --sheet:#fffdf8; --ink:#1d2a2c; --muted:#66736f; --line:#dcd8cc;
+  --accent:#0f6b63; --on-accent:#ffffff; --now:#ffd95a; --now-ink:#1d2a2c;
+  --flag:#c2412d; --flag-bg:#fbe3dc;
+  --display:"Alexandria","Segoe UI",Tahoma,sans-serif;
+  --body:"Noto Naskh Arabic","Traditional Arabic","Segoe UI",Tahoma,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#121a1b; --sheet:#1a2526; --ink:#e9ece6; --muted:#97a5a0; --line:#2f3d3e;
+    --accent:#3fb8ab; --on-accent:#06201d; --now:#e0b530; --now-ink:#14100a;
+    --flag:#ff8f79; --flag-bg:#4a221b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#121a1b; --sheet:#1a2526; --ink:#e9ece6; --muted:#97a5a0; --line:#2f3d3e;
+  --accent:#3fb8ab; --on-accent:#06201d; --now:#e0b530; --now-ink:#14100a;
+  --flag:#ff8f79; --flag-bg:#4a221b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.6;padding-bottom:150px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+h1{font-size:1.25rem;font-weight:700;margin:0;text-wrap:balance}
+.who{color:var(--muted);font-size:.85rem}
+#sync{color:var(--muted);font-size:.8rem;flex-basis:100%;min-height:1.3em}
+.who button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.count{display:inline-block;min-width:1.6em;text-align:center;background:var(--flag-bg);color:var(--flag);border-radius:99px;padding:0 6px;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:.85rem;margin:0 0 12px}
+#script{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px 18px;font-family:var(--body);font-size:calc(1.4rem*var(--fs,1));line-height:2.15}
+#script p{margin:0 0 .7em}
+#script p:last-child{margin-bottom:0}
+.w{border-radius:4px;padding:2px 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.w.now{background:var(--now);color:var(--now-ink)}
+.w.flag{background:var(--flag-bg);text-decoration:underline wavy var(--flag);text-underline-offset:7px}
+.w.flag.now{background:var(--now)}
+.w.oflag{text-decoration:underline dotted var(--flag);text-underline-offset:7px}
+.w.sel{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+/* notes */
+#notes{display:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.btn{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.empty{color:var(--muted);background:var(--sheet);border:1px dashed var(--line);border-radius:6px;padding:24px;text-align:center}
+.note{background:var(--sheet);border:1px solid var(--line);border-inline-start:4px solid var(--flag);border-radius:6px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.note .play{grid-row:span 2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center}
+.note .ctx{font-family:var(--body);font-size:1.15rem;line-height:1.9;min-width:0}
+.note .ctx b{background:var(--flag-bg);color:var(--flag);border-radius:4px;padding:0 4px}
+.note .meta{color:var(--muted);font-size:.82rem;grid-column:2}
+.note .meta .type{color:var(--flag);font-weight:500}
+.note .time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;direction:ltr}
+.note .edit{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:.85rem;grid-column:3}
+#export{width:100%;min-height:120px;margin-top:10px;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;display:none;direction:rtl}
+/* bottom dock */
+.dock{position:fixed;inset-inline:0;bottom:0;background:var(--sheet);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);z-index:5}
+.dock .wrap{padding-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.seek{direction:ltr;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{position:relative;height:28px;display:grid;align-items:center}
+.track input{width:100%;margin:0;accent-color:var(--accent)}
+.ticks{position:absolute;inset:0 8px;pointer-events:none}
+.ticks i{position:absolute;top:2px;width:3px;height:7px;background:var(--flag);border-radius:2px;transform:translateX(-50%)}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:4px}
+.ctl .grp{display:flex;gap:6px;align-items:center;direction:ltr}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:.78rem;font-weight:500}
+.ic.play{width:54px;height:54px;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ic svg{width:20px;height:20px;fill:currentColor}
+#speed{min-width:52px;border-radius:22px;width:auto;padding:0 10px}
+/* font size + lock bar */
+.tabs .fs{margin-inline-start:auto;display:flex;gap:6px;align-items:center;padding-bottom:6px}
+.tabs .fs button{border:1px solid var(--line);border-radius:6px;background:var(--sheet);padding:4px 10px;color:var(--ink);font-weight:700;min-width:40px}
+.back{color:var(--accent);font-size:.85rem}
+#lockBar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-inline-start:4px solid var(--muted);border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:.9rem}
+#lockBar[data-s="free"]{border-inline-start-color:var(--accent)}
+#lockBar[data-s="mine"]{border-inline-start-color:var(--accent)}
+#lockBar[data-s="other"]{border-inline-start-color:var(--flag)}
+#lockBar span{flex:1;min-width:200px}
+#lockBar .lnk{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:.82rem}
+body.ro .w{cursor:default}
+body.ro .w:hover{background:none}
+/* name dialog */
+#gate{position:fixed;inset:0;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(4px);z-index:20;display:none;place-items:center;padding:16px}
+#gate.open{display:grid}
+#gate form{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px}
+#gate h2{margin:0;font-size:1.1rem}
+#gate p{margin:0;color:var(--muted);font-size:.9rem}
+#gate input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+#toast{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:99px;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+@media (max-width:480px){
+  #script{font-size:calc(1.25rem*var(--fs,1));padding:16px 14px}
+  .ic{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>حلقة 11: أخطر من الساحر، الجزء العامي</h1>
+    <div class="who"><a class="back" href="../">كل الملفات</a> · المراجع: <span id="whoName">—</span> · <button type="button" id="changeName">تغيير</button></div>
+    <div id="sync" role="status"></div>
+  </header>
+  <div id="lockBar" data-s="wait" style="display:none"><span id="lockText"></span><button type="button" class="btn primary" id="lockAct" hidden></button><button type="button" class="lnk" id="lockRel" hidden>سيب الملف لغيري</button></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabScript" aria-selected="true">النص</button>
+    <button type="button" role="tab" id="tabNotes" aria-selected="false">الملاحظات <span class="count" id="count">0</span></button>
+    <span class="fs"><button type="button" id="fsDown" aria-label="تصغير الخط">A−</button><button type="button" id="fsUp" aria-label="تكبير الخط">A+</button></span>
+  </div>
+
+  <section id="scriptView">
+    <p class="hint">شغّل الصوت وتابع الكلمة الملوّنة. اضغط على أي كلمة فيها خطأ عشان تعلّم عليها، واضغط عليها تاني عشان تشيل العلامة.</p>
+    <div id="script"></div>
+  </section>
+
+  <section id="notes">
+    <div class="toolbar">
+      <button type="button" class="btn primary" id="copyBtn">نسخ الملاحظات</button>
+    </div>
+    <div id="noteList"></div>
+    <textarea id="export" readonly aria-label="نص الملاحظات للنسخ"></textarea>
+  </section>
+</div>
+
+<div class="dock">
+  <div class="wrap">
+    <div class="seek">
+      <span id="cur">0:00</span>
+      <div class="track"><input type="range" id="bar" min="0" max="1000" value="0" step="1" aria-label="موضع التشغيل"><div class="ticks" id="ticks"></div></div>
+      <span id="dur">0:00</span>
+    </div>
+    <div class="ctl">
+      <div class="grp">
+        <button type="button" class="ic" id="speed" aria-label="سرعة التشغيل">1x</button>
+        <button type="button" class="ic" id="back" aria-label="رجوع 5 ثواني">−5</button>
+        <button type="button" class="ic play" id="play" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="playIc"><path d="M8 5v14l11-7z"/></svg></button>
+        <button type="button" class="ic" id="fwd" aria-label="تقديم 5 ثواني">+5</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gate"><form id="gateForm">
+  <h2>اسمك إيه؟</h2>
+  <p>هيتكتب جنب كل ملاحظة عشان نعرف مين اللي علّم عليها.</p>
+  <input id="nameInput" autocomplete="name" maxlength="40" placeholder="الاسم" required>
+  <button type="submit" class="btn primary">ابدأ المراجعة</button>
+</form></div>
+<div id="toast" role="status"></div>
+<audio id="audio" src="audio.mp3" preload="metadata"></audio>
+
+<script id="data" type="application/json">[[["هحكي", 0.08, 0.4], ["لك", 0.44, 0.62], ["عن", 0.66, 0.76], ["جريمة", 0.82, 1.18], ["قتل،", 1.22, 1.56], ["اتنين", 1.88, 2.24], ["ماتوا", 2.3, 2.52], ["فيها،", 2.58, 2.84], ["والقاتل", 3.16, 3.56], ["الحقيقي", 3.58, 4.16], ["ماتمسكش،", 4.3, 4.88], ["ولا", 5.22, 5.42], ["شال", 5.46, 5.64], ["سلاح،", 5.7, 6.08], ["ولا", 6.4, 6.62], ["حد", 6.68, 6.88], ["شافه", 6.98, 7.22], ["بيعمل", 7.26, 7.56], ["حاجة،", 7.6, 7.84], ["كل", 8.1, 8.24], ["اللي", 8.32, 8.44], ["عمله", 8.48, 8.8], ["إنه", 9.08, 9.24], ["اتكلم.", 9.24, 9.72]], [["راجل", 10.46, 10.82], ["راح", 10.88, 11.06], ["يشتري", 11.12, 11.5], ["عبد،", 11.56, 11.92], ["فصاحب", 12.16, 12.58], ["العبد", 12.6, 13.0], ["قال", 13.04, 13.18], ["له:", 13.24, 13.34]], [["يعني", 14.22, 14.48], ["أنا", 14.52, 14.72], ["بريء", 14.78, 15.08], ["قدامك", 15.12, 15.66], ["من", 15.72, 15.84], ["عيبين", 15.88, 16.24], ["فيه،", 16.32, 16.52], ["فالراجل", 16.8, 17.26], ["رد", 17.32, 17.56], ["عليه", 17.62, 17.86], ["وقال", 17.96, 18.14], ["له:", 18.18, 18.28]], [["واشتراه.", 19.02, 19.58]], [["العبد", 20.26, 20.7], ["بدأ", 20.76, 21.0], ["شغله،", 21.06, 21.36], ["راح", 21.68, 21.86], ["لسيده", 21.92, 22.34], ["وقال", 22.44, 22.6], ["له:", 22.66, 22.76]], [["وراح", 23.48, 23.74], ["لمراته", 23.8, 24.32], ["وقال", 24.36, 24.62], ["لها:", 24.66, 24.9]], [["ورجع", 25.7, 26.02], ["للزوج", 26.06, 26.54], ["وقال", 26.56, 26.82], ["له:", 26.86, 26.98]], [["فالراجل", 27.78, 28.22], ["عمل", 28.28, 28.52], ["نفسه", 28.56, 28.84], ["نايم،", 28.88, 29.16], ["والست", 29.38, 29.82], ["جت", 29.88, 30.2], ["وفي", 30.28, 30.44], ["إيدها", 30.48, 30.7], ["الموس،", 30.72, 31.12], ["ومدت", 31.32, 31.74], ["إيدها", 31.78, 31.98], ["على", 32.04, 32.18], ["رقبته", 32.22, 32.64], ["عشان", 32.68, 32.92], ["تاخد", 32.98, 33.24], ["الشعرة،", 33.28, 33.7], ["فمسك", 33.9, 34.34], ["إيدها", 34.38, 34.68], ["وقتلها،", 34.94, 35.44], ["وجه", 35.68, 35.94], ["أهلها", 35.98, 36.4], ["قتلوه.", 36.6, 37.02]], [["بيت", 37.86, 38.12], ["كامل", 38.26, 38.64], ["اتمسح", 38.68, 39.22], ["في", 39.32, 39.4], ["ليلة", 39.44, 39.7], ["واحدة", 39.74, 40.1], ["بتلات", 40.26, 40.68], ["جمل،", 40.76, 41.04], ["واللي", 41.28, 41.46], ["قال", 41.5, 41.66], ["الجمل", 41.68, 42.04], ["دي", 42.08, 42.22], ["ماعملش", 42.42, 42.84], ["حاجة", 42.9, 43.1], ["بإيده،", 43.14, 43.46], ["هو", 43.66, 43.86], ["بس", 43.9, 44.2], ["نقل", 44.4, 44.66], ["كلام.", 44.7, 45.02]], [["قال", 45.72, 45.9], ["يحيى", 46.02, 46.34], ["بن", 46.4, 46.56], ["أبي", 46.6, 46.82], ["كثير:", 46.9, 47.36]], [["قال", 48.1, 48.28], ["النبي", 48.32, 48.72], ["صلى", 48.88, 49.12], ["الله", 49.14, 49.44], ["عليه", 49.56, 49.92], ["وسلم:", 49.96, 50.5]], [["والقتات", 51.18, 51.8], ["هو", 51.94, 52.06], ["النمام،", 52.1, 52.76], ["لا", 53.1, 53.28], ["يدخل", 53.34, 53.68], ["الجنة،", 53.72, 54.16], ["يعني", 54.6, 54.82], ["الموضوع", 54.84, 55.36], ["مش", 55.4, 55.56], ["ذنب", 55.6, 55.86], ["صغير،", 55.9, 56.3], ["ولا", 56.58, 56.76], ["أنا", 56.8, 56.98], ["بس", 57.0, 57.26], ["بفضفض،", 57.3, 57.84], ["ولا", 58.08, 58.28], ["أنا", 58.28, 58.4], ["قلت", 58.42, 58.68], ["له", 58.72, 58.8], ["عشان", 58.86, 59.1], ["مصلحته.", 59.14, 59.64]], [["يمكن", 60.36, 60.64], ["تفتكرها", 60.7, 61.26], ["مجرد", 61.32, 61.84], ["فلان", 62.08, 62.46], ["قال", 62.5, 62.66], ["عليك", 62.7, 62.94], ["كذا،", 63.0, 63.24], ["ودي", 63.56, 63.76], ["فعلا", 63.82, 64.06], ["أشهر", 64.2, 64.52], ["صورة،", 64.58, 64.84], ["بس", 65.12, 65.36], ["مش", 65.38, 65.52], ["ده", 65.54, 65.64], ["معناها", 65.66, 66.02], ["كله،", 66.06, 66.34], ["لأن", 66.6, 66.84], ["النميمة", 66.86, 67.52], ["هي", 67.58, 67.76], ["إنك", 67.78, 68.06], ["تكشف", 68.14, 68.6], ["أي", 68.68, 68.92], ["حاجة", 69.02, 69.32], ["صاحبها", 69.4, 69.8], ["بيكره", 69.88, 70.3], ["إنها", 70.34, 70.58], ["تتكشف،", 70.62, 71.1], ["سواء", 71.4, 71.64], ["بكلام", 71.68, 72.24], ["أو", 72.38, 72.5], ["بفعل", 72.54, 73.02], ["أو", 73.22, 73.32], ["بأي", 73.38, 73.68], ["طريقة.", 73.74, 74.1]], [["لدرجة", 74.74, 75.22], ["إنك", 75.26, 75.52], ["لو", 75.56, 75.7], ["شفت", 75.74, 75.98], ["واحد", 76.04, 76.38], ["بيدفن", 76.44, 76.84], ["فلوسه", 76.9, 77.34], ["ورحت", 77.46, 77.8], ["حكيت،", 77.86, 78.28], ["دي", 78.58, 78.7], ["نميمة،", 78.74, 79.14], ["مع", 79.38, 79.52], ["إنه", 79.58, 79.76], ["ماقالش", 79.8, 80.14], ["حاجة", 80.22, 80.42], ["عن", 80.46, 80.58], ["حد،", 80.64, 80.92], ["بس", 81.12, 81.3], ["إنت", 81.36, 81.54], ["كشفت", 81.6, 82.06], ["اللي", 82.08, 82.2], ["هو", 82.26, 82.46], ["مش", 82.5, 82.64], ["عايزه", 82.68, 82.92], ["يتكشف.", 82.94, 83.44]], [["وطبق", 84.32, 84.7], ["ده", 84.78, 84.88], ["على", 84.92, 85.08], ["يومك،", 85.14, 85.52], ["شفت", 85.82, 86.08], ["فلان", 86.14, 86.42], ["داخل", 86.46, 86.74], ["فين،", 86.78, 87.0], ["عرفت", 87.34, 87.66], ["مرتبه", 87.7, 88.14], ["كام،", 88.18, 88.38], ["هبعت", 88.74, 89.04], ["لك", 89.08, 89.22], ["صورة", 89.26, 89.48], ["من", 89.54, 89.62], ["اللي", 89.66, 89.82], ["كتبه", 89.86, 90.16], ["في", 90.18, 90.24], ["المحادثة.", 90.24, 90.74]], [["صورة", 91.72, 91.96], ["من", 92.02, 92.12], ["محادثة", 92.16, 92.58], ["خاصة", 92.64, 93.02], ["بتتبعت", 93.08, 93.58], ["لحد", 93.62, 94.0], ["تالت،", 94.04, 94.42], ["ده", 94.68, 94.76], ["مش", 94.8, 94.94], ["توثيق،", 94.98, 95.54], ["ده", 95.84, 95.94], ["موس", 96.0, 96.18], ["الحلاقة.", 96.24, 96.7]], [["المشكلة", 97.58, 98.12], ["مش", 98.18, 98.34], ["بس", 98.4, 98.7], ["إنك", 98.72, 98.94], ["تكون", 99.0, 99.24], ["النمام،", 99.26, 99.76], ["المشكلة", 100.0, 100.5], ["كمان", 100.54, 100.92], ["لما", 101.08, 101.3], ["النمام", 101.3, 101.78], ["ييجي", 101.82, 102.04], ["لك", 102.08, 102.26], ["إنت", 102.3, 102.62], ["ويقول", 102.8, 103.1], ["لك،", 103.14, 103.38], ["أنا", 103.64, 103.78], ["مش", 103.82, 103.94], ["عايز", 103.98, 104.16], ["أقول،", 104.26, 104.6], ["بس", 104.86, 105.12], ["فلان", 105.18, 105.6], ["قال", 105.78, 105.92], ["عليك", 105.98, 106.22], ["كذا.", 106.28, 106.54]], [["في", 107.38, 107.46], ["اللحظة", 107.48, 107.86], ["دي", 107.9, 108.06], ["قلبك", 108.32, 108.7], ["هيولع،", 108.76, 109.22], ["وده", 109.54, 109.7], ["بالظبط", 109.76, 110.32], ["اللي", 110.34, 110.44], ["هو", 110.48, 110.66], ["عايزه،", 110.7, 111.0], ["عشان", 111.28, 111.5], ["كده", 111.58, 111.88], ["قدامك", 111.92, 112.42], ["ست", 112.5, 112.8], ["حاجات", 112.84, 113.2], ["لازم", 113.34, 113.66], ["تعملهم", 113.7, 114.14], ["بالترتيب.", 114.18, 114.78]], [["الأولى،", 115.56, 116.02], ["ماتصدقوش،", 116.32, 117.04], ["لأن", 117.3, 117.52], ["النمام", 117.56, 118.04], ["فاسق", 118.18, 118.62], ["شهادته", 118.84, 119.32], ["مش", 119.38, 119.54], ["مقبولة،", 119.6, 120.02], ["واللي", 120.28, 120.44], ["نقل", 120.5, 120.72], ["لك", 120.76, 120.9], ["كلام", 120.94, 121.22], ["عن", 121.28, 121.4], ["غيرك", 121.44, 121.94], ["هينقل", 122.0, 122.44], ["عنك", 122.5, 122.8], ["إنت", 122.84, 123.06], ["كمان.", 123.12, 123.44]], [["التانية،", 124.2, 124.7], ["امنعه،", 125.08, 125.56], ["وانصحه.", 125.84, 126.36]], [["التالتة،", 127.18, 127.68], ["اكره", 127.98, 128.44], ["فعله", 128.5, 128.94], ["في", 129.0, 129.06], ["الله،", 129.1, 129.34], ["لأن", 129.68, 129.96], ["الفعل", 129.96, 130.3], ["ده", 130.4, 130.54], ["بغيض", 130.74, 131.16], ["عند", 131.2, 131.4], ["ربنا،", 131.44, 131.78], ["أيوه،", 132.04, 132.36], ["اللي", 132.62, 132.82], ["جاي", 132.88, 133.08], ["يخدمك", 133.1, 133.56], ["ده،", 133.6, 133.7], ["اكره", 134.02, 134.38], ["اللي", 134.4, 134.56], ["بيعمله.", 134.6, 135.04]], [["الرابعة،", 135.86, 136.42], ["ماتظنش", 136.76, 137.28], ["سوء", 137.36, 137.58], ["في", 137.64, 137.72], ["أخوك", 137.74, 138.0], ["الغايب،", 138.02, 138.56], ["لأنه", 138.8, 139.08], ["مش", 139.12, 139.26], ["موجود", 139.32, 139.78], ["عشان", 139.84, 140.1], ["يدافع", 140.14, 140.44], ["عن", 140.5, 140.6], ["نفسه.", 140.64, 140.96]], [["الخامسة،", 141.86, 142.48], ["ماتخليش", 142.76, 143.26], ["الكلام", 143.32, 143.78], ["يجرك", 143.82, 144.3], ["للتجسس", 144.34, 145.0], ["والتفتيش،", 145.04, 145.74], ["قال", 146.04, 146.2], ["تعالى:", 146.32, 146.74]], [["السادسة،", 147.5, 148.08], ["ماترضاش", 148.38, 148.9], ["لنفسك", 148.94, 149.5], ["اللي", 149.52, 149.7], ["منعته", 149.74, 150.12], ["عنه،", 150.16, 150.42], ["فماتروحش", 150.64, 151.08], ["تحكي", 151.18, 151.52], ["وتقول", 151.56, 152.0], ["فلان", 152.22, 152.54], ["جالي", 152.6, 152.9], ["وقال", 152.94, 153.12], ["لي", 153.16, 153.26], ["كذا،", 153.3, 153.52], ["لأنك", 153.8, 154.18], ["كده", 154.24, 154.46], ["بقيت", 154.64, 154.96], ["زيه", 155.02, 155.3], ["بالظبط.", 155.34, 155.84]], [["وبيتحكي", 156.6, 157.22], ["إن", 157.26, 157.38], ["الخليفة", 157.44, 157.9], ["سليمان", 157.98, 158.4], ["بن", 158.5, 158.62], ["عبد", 158.66, 158.86], ["الملك", 158.88, 159.3], ["قال", 159.4, 159.56], ["لراجل:", 159.6, 160.08]], [["فالراجل", 160.74, 161.24], ["قال", 161.28, 161.42], ["له:", 161.46, 161.6]], [["فقال", 162.4, 162.74], ["له", 162.82, 163.04], ["سليمان:", 163.12, 163.64]], [["بس", 164.5, 164.7], ["كده،", 164.82, 165.02], ["ماحققش،", 165.36, 165.96], ["ولا", 166.26, 166.42], ["جاب", 166.46, 166.58], ["الشاهد،", 166.62, 167.16], ["ولا", 167.34, 167.54], ["قال", 167.58, 167.84], ["بس", 168.1, 168.36], ["فلان", 168.42, 168.7], ["قال", 168.74, 168.9], ["لي،", 168.94, 169.04], ["صدق", 169.34, 169.6], ["اللي", 169.64, 169.78], ["واقف", 169.8, 170.02], ["قدامه،", 170.06, 170.5], ["وكدب", 170.78, 171.24], ["اللي", 171.28, 171.46], ["نقل", 171.5, 171.68], ["الكلام،", 171.74, 172.14], ["والموضوع", 172.46, 172.88], ["خلص.", 172.94, 173.26]], [["وإنت", 173.92, 174.16], ["لو", 174.18, 174.3], ["كنت", 174.34, 174.56], ["مكانه،", 174.62, 175.0], ["كانت", 175.28, 175.48], ["هتخلص", 175.52, 175.96], ["كده،", 176.0, 176.18], ["ولا", 176.52, 176.72], ["كانت", 176.76, 177.0], ["هتبقى", 177.04, 177.4], ["قطيعة", 177.46, 177.96], ["عشر", 178.02, 178.28], ["سنين؟", 178.4, 178.7]], [["وفيه", 179.5, 179.74], ["واحد", 179.8, 180.08], ["تاني", 180.12, 180.4], ["أخطر", 180.56, 180.92], ["من", 180.98, 181.08], ["النمام،", 181.12, 181.58], ["صاحب", 181.88, 182.14], ["اللسانين،", 182.18, 182.68], ["اللي", 182.96, 183.12], ["بيمشي", 183.16, 183.5], ["بين", 183.52, 183.64], ["اتنين", 183.68, 183.92], ["متخاصمين،", 183.98, 184.56], ["ينقل", 184.8, 185.16], ["كلام", 185.2, 185.5], ["ده", 185.58, 185.68], ["لده،", 185.72, 185.94], ["وكلام", 186.24, 186.66], ["ده", 186.74, 186.86], ["لده.", 187.08, 187.3]], [["يقعد", 188.18, 188.52], ["مع", 188.56, 188.68], ["الأول", 188.7, 189.16], ["يقول", 189.2, 189.46], ["له", 189.5, 189.58], ["الكلام", 189.6, 189.96], ["اللي", 189.98, 190.12], ["يعجبه،", 190.16, 190.54], ["ويقعد", 190.84, 191.22], ["مع", 191.26, 191.4], ["التاني", 191.42, 191.88], ["يقول", 192.06, 192.34], ["له", 192.38, 192.46], ["الكلام", 192.48, 192.84], ["اللي", 192.9, 193.0], ["يعجبه،", 193.04, 193.42], ["ويوعد", 193.68, 194.14], ["كل", 194.18, 194.44], ["واحد", 194.48, 194.88], ["إنه", 194.94, 195.12], ["في", 195.14, 195.2], ["صفه،", 195.22, 195.48], ["ويمدحك", 195.68, 196.2], ["في", 196.24, 196.28], ["وشك", 196.32, 196.76], ["ويذم", 196.92, 197.4], ["فيك", 197.46, 197.66], ["عند", 197.72, 197.9], ["غيرك.", 197.94, 198.34]], [["قال", 199.08, 199.26], ["النبي", 199.3, 199.7], ["صلى", 199.84, 200.08], ["الله", 200.12, 200.42], ["عليه", 200.54, 200.9], ["وسلم:", 200.94, 201.46]], [["شر", 202.14, 202.36], ["الناس،", 202.4, 202.92], ["والناس", 203.22, 203.66], ["بتسميه", 203.72, 204.26], ["دبلوماسي،", 204.32, 204.9], ["وبيعرف", 205.12, 205.6], ["يتعامل", 205.64, 206.04], ["مع", 206.08, 206.2], ["الكل،", 206.2, 206.58], ["وحبيب", 206.8, 207.24], ["الكل.", 207.26, 207.68]], [["وده", 208.48, 208.7], ["في", 208.74, 208.8], ["حالة", 208.86, 209.14], ["اللي", 209.2, 209.3], ["مش", 209.34, 209.46], ["مضطر،", 209.5, 209.94], ["أما", 210.22, 210.4], ["لو", 210.42, 210.54], ["حد", 210.62, 210.82], ["اضطر", 210.84, 211.26], ["يداري", 211.32, 211.66], ["شخص", 211.7, 212.0], ["بيخاف", 212.04, 212.4], ["من", 212.44, 212.56], ["شره،", 212.62, 212.9], ["فده", 213.2, 213.42], ["جايز،", 213.48, 213.88], ["قال", 214.18, 214.34], ["سيدنا", 214.46, 214.88], ["أبو", 214.9, 215.08], ["الدرداء", 215.1, 215.54], ["رضي", 215.72, 215.94], ["الله", 215.98, 216.26], ["عنه:", 216.4, 216.58]], [["بس", 217.22, 217.44], ["خلي", 217.5, 217.72], ["بالك،", 217.76, 218.12], ["دي", 218.36, 218.5], ["رخصة", 218.54, 218.92], ["للمضطر", 218.96, 219.58], ["بس،", 219.7, 219.98], ["واللي", 220.28, 220.48], ["يقدر", 220.52, 220.82], ["مايبينش", 220.88, 221.38], ["إنه", 221.42, 221.62], ["موافق", 221.66, 222.0], ["ماينفعش", 222.2, 222.78], ["يعمل", 222.86, 223.14], ["كده.", 223.18, 223.38]], [["والفرق", 224.08, 224.5], ["واضح،", 224.54, 224.88], ["المداراة", 225.2, 225.84], ["إنك", 225.9, 226.16], ["تسكت", 226.22, 226.66], ["وتتفادى", 226.72, 227.3], ["شره،", 227.36, 227.64], ["أما", 227.92, 228.1], ["إنك", 228.14, 228.36], ["تكون", 228.42, 228.66], ["بوشين", 228.7, 229.16], ["فمعناه", 229.4, 229.84], ["إنك", 229.88, 230.12], ["تقول", 230.18, 230.44], ["له", 230.48, 230.6], ["إنت", 230.8, 231.04], ["صح،", 231.1, 231.3], ["وتروح", 231.62, 231.94], ["للتاني", 231.98, 232.48], ["تقول", 232.68, 232.92], ["له", 232.98, 233.1], ["إنت", 233.36, 233.6], ["صح.", 233.66, 233.9]], [["من", 234.64, 234.74], ["النهارده،", 234.78, 235.26], ["لما", 235.52, 235.74], ["حد", 235.8, 236.0], ["يفتح", 236.04, 236.38], ["معاك", 236.42, 236.66], ["كلام", 236.72, 237.06], ["ويقول", 237.14, 237.44], ["لك", 237.48, 237.7], ["فلان", 237.9, 238.22], ["قال", 238.28, 238.42], ["عليك،", 238.48, 238.84], ["قاطعه،", 239.02, 239.34], ["وقول", 239.58, 239.82], ["له", 239.86, 239.94], ["جملة", 240.0, 240.24], ["واحدة،", 240.28, 240.54], ["مش", 240.8, 240.96], ["عايز", 241.0, 241.22], ["أعرف.", 241.28, 241.62]], [["هيتصدم", 242.48, 243.1], ["وهيزعل،", 243.14, 243.84], ["وهتخسر", 244.1, 244.58], ["معلومة،", 244.64, 245.04], ["بس", 245.36, 245.6], ["هتكسب", 245.64, 246.12], ["قلبك.", 246.14, 246.6]], [["وافتكر", 247.48, 247.94], ["الراجل", 247.96, 248.44], ["اللي", 248.48, 248.62], ["اشترى", 248.64, 248.94], ["العبد،", 248.96, 249.36], ["اتقال", 249.56, 249.9], ["له", 249.94, 250.04], ["إن", 250.1, 250.28], ["فيه", 250.32, 250.44], ["نميمة،", 250.5, 250.86], ["فقال", 251.14, 251.5], ["بسيطة.", 251.78, 252.18]], [["وكل", 252.9, 253.24], ["اللي", 253.26, 253.4], ["فات", 253.44, 253.64], ["ده", 253.7, 253.86], ["كان", 254.02, 254.18], ["عن", 254.22, 254.34], ["الكلام", 254.36, 254.72], ["الوحش،", 254.76, 255.16], ["بس", 255.44, 255.58], ["فاضل", 255.7, 256.02], ["نوع", 256.06, 256.28], ["أخير", 256.3, 256.66], ["من", 256.7, 256.82], ["الكلام،", 256.84, 257.26], ["محدش", 257.46, 257.94], ["بيخاف", 257.98, 258.32], ["منه،", 258.38, 258.62], ["والكل", 258.82, 259.42], ["بيحبه", 259.46, 259.94], ["وبيستناه،", 260.04, 260.62], ["كلام", 260.88, 261.16], ["حلو", 261.26, 261.58], ["بيتقال", 261.64, 262.02], ["في", 262.06, 262.12], ["وشك", 262.16, 262.5], ["بابتسامة،", 262.54, 263.12], ["وبيقطع", 263.46, 264.04], ["رقبتك.", 264.08, 264.66]]]</script>
+<script>
+(function(){
+"use strict";
+var EP="حلقة 011 - أخطر من الساحر - عامي", FILE="ep011p1", KEY="review:"+FILE, API="";
+var paras=JSON.parse(document.getElementById("data").textContent);
+var W=[], starts=[];
+var $=function(id){return document.getElementById(id)};
+var audio=$("audio"), scriptEl=$("script");
+var store={get:function(k){try{return localStorage.getItem(KEY+":"+k)}catch(e){return null}},
+           set:function(k,v){try{localStorage.setItem(KEY+":"+k,v)}catch(e){}}};
+var notes={}; try{notes=JSON.parse(store.get("notes")||"{}")||{}}catch(e){notes={}}
+var who=store.get("name")||"";
+var cur=-1, sel=-1, total=0, others=[], showAll=true, flushing=false, lock=null, lockKnown=false, canEdit=!API;
+var queue=[]; try{queue=JSON.parse(store.get("queue")||"[]")||[]}catch(e){queue=[]}
+
+// ---- render script
+paras.forEach(function(p,pi){
+  var el=document.createElement("p");
+  p.forEach(function(w){
+    var s=document.createElement("span"); s.className="w"; s.textContent=w[0]; s.dataset.i=W.length;
+    W.push({t:w[0],s:w[1],e:w[2],p:pi,el:s}); starts.push(w[1]);
+    el.appendChild(s); el.appendChild(document.createTextNode(" "));
+  });
+  scriptEl.appendChild(el);
+});
+total=W[W.length-1].e;
+
+function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1800)}
+function idxAt(t){var lo=0,hi=starts.length-1,a=-1;while(lo<=hi){var m=(lo+hi)>>1;if(starts[m]<=t){a=m;lo=m+1}else hi=m-1}return a}
+function dur(){return isFinite(audio.duration)&&audio.duration>0?audio.duration:total}
+function save(i,deleted){store.set("notes",JSON.stringify(notes));paintFlags();renderNotes();if(i!==undefined)push(i,deleted)}
+
+// ---- sync with the owner's sheet
+function setSync(m){$("sync").textContent=m}
+function push(i,deleted){
+  if(!API)return;var n=notes[i]||{},e=deleted?i:endOf(i),c=ctx(i,e,3),ph=phrase(i,e);
+  queue=queue.filter(function(q){return !(q.w===i&&q.by===who)});
+  queue.push({file:FILE,title:EP,by:who,w:i,end:e,time:fmt(W[i].s),word:ph,ctx:(c[0]+" ["+ph+"] "+c[1]).trim(),c:n.c||"",deleted:!!deleted});
+  store.set("queue",JSON.stringify(queue));flush();
+}
+function flush(){
+  if(!API||flushing||!queue.length)return;flushing=true;setSync("جاري الحفظ…");
+  var batch=queue.slice();
+  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({items:batch})})
+  .then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)throw new Error("save");
+    queue=queue.filter(function(q){return batch.indexOf(q)<0});store.set("queue",JSON.stringify(queue));flushing=false;
+    if("lock" in j){lock=j.lock;lockKnown=true;paintLock()}
+    if(j.rejected){setSync("الملف محجوز لمراجع تاني، وعلاماتك متحفظتش.");pull();return}
+    if(queue.length)flush();else setSync("ملاحظاتك اتحفظت ✓");
+  }).catch(function(){flushing=false;setSync("الحفظ متعطل. ملاحظاتك محفوظة على جهازك وهتتبعت تلقائي لما الاتصال يرجع.");clearTimeout(flush.h);flush.h=setTimeout(flush,15000)});
+}
+window.addEventListener("online",flush);
+function pull(){
+  if(!API||!who)return;
+  fetch(API+"?file="+encodeURIComponent(FILE)).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)return;others=[];lock=j.lock||null;lockKnown=true;paintLock();
+    j.rows.forEach(function(r){var i=+r.w;if(!W[i])return;
+      var e=Math.min(Math.max(i,+r.end||i),W.length-1);
+      if(r.by===who){if(!notes[i]&&!queue.some(function(q){return q.w===i}))notes[i]={end:i,c:"",by:r.by,at:0}}
+      else others.push({w:i,end:i,by:r.by})});
+    store.set("notes",JSON.stringify(notes));paintFlags();renderNotes();
+  }).catch(function(){});
+}
+// ---- one reviewer per file
+function isMine(){return !!lock&&lock.by===who}
+function paintLock(){
+  if(!API)return;var b=$("lockBar"),t=$("lockText"),a=$("lockAct"),r=$("lockRel");b.style.display="";
+  canEdit=isMine()&&lock.state!=="done";a.hidden=r.hidden=true;
+  if(!lockKnown){b.dataset.s="wait";t.textContent="جاري التحقق من حالة الملف…"}
+  else if(!lock){b.dataset.s="free";t.textContent="الملف متاح. احجزه باسمك عشان تبدأ تعلّم.";a.textContent="ابدأ المراجعة";a.hidden=false}
+  else if(isMine()&&lock.state==="done"){b.dataset.s="mine";t.textContent="أنت خلّصت مراجعة الملف ده.";a.textContent="افتح المراجعة تاني";a.hidden=false}
+  else if(isMine()){b.dataset.s="mine";t.textContent="الملف محجوز باسمك. علّم على الكلمات، ولما تخلص دوس «خلصت».";a.textContent="خلصت المراجعة";a.hidden=false;r.hidden=false}
+  else{b.dataset.s="other";t.textContent=(lock.state==="done"?"خلّص مراجعته: ":"شغال عليه: ")+lock.by+". تقدر تسمع وتشوف العلامات بس."}
+  document.body.classList.toggle("ro",!canEdit);
+}
+function lockDo(action){
+  if(!who){openGate();return}
+  $("lockAct").disabled=true;
+  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,file:FILE,title:EP,by:who})})
+  .then(function(r){return r.json()}).then(function(j){
+    $("lockAct").disabled=false;if(!j.ok)throw new Error("lock");
+    lock=j.lock||null;lockKnown=true;paintLock();
+    if(action==="claim"&&!isMine())toast("سبقك "+(lock?lock.by:"مراجع تاني")+" على الملف ده");
+  }).catch(function(){$("lockAct").disabled=false;toast("تعذر الاتصال، جرّب تاني")});
+}
+$("lockAct").onclick=function(){lockDo(!lock||lock.state==="done"?"claim":"done")};
+$("lockRel").onclick=function(){lockDo("release")};
+
+// ---- playback tracking
+function tick(){
+  var t=audio.currentTime, i=idxAt(t);
+  if(i!==cur){
+    if(cur>=0)W[cur].el.classList.remove("now");
+    cur=i;
+    if(cur>=0){var el=W[cur].el;el.classList.add("now");
+      if(!audio.paused&&$("scriptView").style.display!=="none"){
+        var r=el.getBoundingClientRect(), dockH=document.querySelector(".dock").offsetHeight;
+        if(r.top<70||r.bottom>window.innerHeight-dockH-30)el.scrollIntoView({block:"center",behavior:"smooth"});
+      }}
+  }
+  if(!dragging){$("bar").value=Math.round(t/dur()*1000)}
+  $("cur").textContent=fmt(t);
+  if(!audio.paused)requestAnimationFrame(tick);
+}
+var dragging=false;
+audio.addEventListener("loadedmetadata",function(){$("dur").textContent=fmt(dur());paintFlags()});
+audio.addEventListener("play",function(){$("playIc").innerHTML='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';$("play").setAttribute("aria-label","إيقاف مؤقت");requestAnimationFrame(tick)});
+audio.addEventListener("pause",function(){$("playIc").innerHTML='<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label","تشغيل")});
+audio.addEventListener("seeked",tick);
+audio.addEventListener("error",function(){toast("تعذر تحميل ملف الصوت")});
+$("dur").textContent=fmt(total);
+function seek(t){audio.currentTime=Math.min(Math.max(0,t),dur()-0.05);tick()}
+function toggle(){if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){toast("اضغط تشغيل مرة تانية")})}else audio.pause()}
+$("play").onclick=toggle;
+$("back").onclick=function(){seek(audio.currentTime-5)};
+$("fwd").onclick=function(){seek(audio.currentTime+5)};
+var speeds=[1,1.25,1.5,0.75], si=0;
+$("speed").onclick=function(){si=(si+1)%speeds.length;audio.playbackRate=speeds[si];this.textContent=speeds[si]+"x"};
+$("bar").addEventListener("input",function(){dragging=true;$("cur").textContent=fmt(this.value/1000*dur())});
+$("bar").addEventListener("change",function(){dragging=false;seek(this.value/1000*dur())});
+
+// ---- flags and selection
+var selA=-1, selB=-1;
+function endOf(k){return +k}
+function noteAt(i){for(var k in notes){if(i>=+k&&i<=endOf(+k))return +k}return -1}
+function phrase(a,b){var t=[];for(var k=a;k<=b;k++)t.push(W[k].t);return t.join(" ")}
+function paintFlags(){
+  var mine={},o={};
+  Object.keys(notes).forEach(function(k){for(var i=+k;i<=endOf(+k);i++)mine[i]=1});
+  if(showAll)others.forEach(function(x){for(var i=x.w;i<=x.end;i++)o[i]=1});
+  W.forEach(function(w,i){w.el.classList.toggle("flag",!!mine[i]);w.el.classList.toggle("oflag",!!o[i]&&!mine[i]);
+    w.el.classList.toggle("sel",selA>=0&&i>=selA&&i<=selB)});
+  var tk=$("ticks");tk.textContent="";
+  Object.keys(notes).forEach(function(k){var d=document.createElement("i");d.style.left=(W[k].s/dur()*100)+"%";tk.appendChild(d)});
+  $("count").textContent=Object.keys(notes).length;
+}
+function ctx(a,b,n){var x=[],y=[],k;for(k=a-1;k>=Math.max(0,a-n)&&W[k].p===W[a].p;k--)x.unshift(W[k].t);
+  for(k=b+1;k<=Math.min(W.length-1,b+n)&&W[k].p===W[b].p;k++)y.push(W[k].t);return[x.join(" "),y.join(" ")]}
+function ctxNode(a,b,n){var c=ctx(a,b,n),f=document.createDocumentFragment();
+  f.appendChild(document.createTextNode(c[0]+" "));var e=document.createElement("b");e.textContent=phrase(a,b);f.appendChild(e);
+  f.appendChild(document.createTextNode(" "+c[1]));return f}
+
+// ---- tap a word to flag it, tap again to unflag
+function closeSheet(){}
+function toggleWord(i,onlyAdd){
+  if(!canEdit){toast(!lockKnown?"لحظة، جاري التحقق من حالة الملف":!lock?"دوس «ابدأ المراجعة» الأول":isMine()?"المراجعة مقفولة. دوس «افتح المراجعة تاني»":"الملف شغال عليه "+lock.by);return}
+  if(notes[i]){if(onlyAdd)return;delete notes[i];save(i,true)}
+  else{notes[i]={end:i,c:"",by:who,at:Date.now()};save(i)}
+}
+scriptEl.addEventListener("click",function(e){var s=e.target.closest(".w");if(s)toggleWord(+s.dataset.i)});
+
+// ---- notes view: neighbouring flagged words show as one row
+function groups(list,by,mine){
+  var out=[],g=null;
+  list.sort(function(a,b){return a-b}).forEach(function(i){
+    if(g&&i===g.end+1&&W[i].p===W[g.w].p)g.end=i;else{g={w:i,end:i,by:by,mine:mine};out.push(g)}});
+  return out;
+}
+function entries(){
+  var a=groups(Object.keys(notes).map(Number),who,true);
+  if(showAll){var per={};others.forEach(function(x){(per[x.by]=per[x.by]||[]).push(x.w)});
+    Object.keys(per).forEach(function(b){a=a.concat(groups(per[b],b,false))})}
+  return a.sort(function(x,y){return x.w-y.w||(x.mine?-1:1)});
+}
+function renderNotes(){
+  var list=$("noteList");list.textContent="";
+  var es=entries();
+  if(!es.length){var e=document.createElement("div");e.className="empty";e.textContent="لسه مفيش ملاحظات. ارجع للنص واضغط على أي كلمة فيها خطأ.";list.appendChild(e);$("export").style.display="none";return}
+  es.forEach(function(n){var i=n.w,d=document.createElement("div");d.className="note";
+    var also=es.filter(function(x){return x!==n&&x.w<=n.end&&x.end>=n.w}).length;
+    var p=document.createElement("button");p.type="button";p.className="play";p.setAttribute("aria-label","اسمع الموضع");p.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    p.onclick=function(){seek(W[i].s-1.2);if(audio.paused)toggle()};
+    var c=document.createElement("div");c.className="ctx";c.appendChild(ctxNode(i,n.end,3));
+    var t=document.createElement("span");t.className="time";t.textContent=fmt(W[i].s);
+    var m=document.createElement("div");m.className="meta";
+    m.appendChild(document.createTextNode(n.by+(also?" · "+(also+1)+" مراجعين علّموا هنا":"")));
+    d.appendChild(p);d.appendChild(c);d.appendChild(t);d.appendChild(m);
+    if(n.mine){var ed=document.createElement("button");ed.type="button";ed.className="edit";ed.textContent="حذف";
+      ed.onclick=function(){for(var k=n.w;k<=n.end;k++){if(notes[k]){delete notes[k];push(k,true)}}save()};d.appendChild(ed)}
+    list.appendChild(d)});
+}
+function exportText(){
+  var rows=[["الملف","الوقت","الكلمات","السياق","المراجع"].join("\t")];
+  entries().forEach(function(n){var c=ctx(n.w,n.end,3),ph=phrase(n.w,n.end);
+    rows.push([EP,fmt(W[n.w].s),ph,(c[0]+" ["+ph+"] "+c[1]).trim(),n.by||""].join("\t"))});
+  return rows.join("\n");
+}
+// ---- font size, shared by all files on this device
+var fs=1;try{fs=+localStorage.getItem("review:fs")||1}catch(e){}
+function setFs(v){fs=Math.min(2,Math.max(.8,Math.round(v*10)/10));scriptEl.style.setProperty("--fs",fs);try{localStorage.setItem("review:fs",fs)}catch(e){}}
+$("fsUp").onclick=function(){setFs(fs+.1)};$("fsDown").onclick=function(){setFs(fs-.1)};setFs(fs);
+$("copyBtn").onclick=function(){
+  if(!entries().length){toast("مفيش ملاحظات للنسخ");return}
+  var txt=exportText(),ta=$("export");ta.value=txt;ta.style.display="block";
+  var ok=function(){toast("اتنسخت الملاحظات")},fail=function(){ta.focus();ta.select();toast("حدد النص وانسخه يدوي")};
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
+};
+
+// ---- tabs
+function show(v){var s=v==="script";$("scriptView").style.display=s?"":"none";$("notes").style.display=s?"none":"block";
+  $("tabScript").setAttribute("aria-selected",s);$("tabNotes").setAttribute("aria-selected",!s);if(!s){closeSheet();renderNotes()}}
+$("tabScript").onclick=function(){show("script")};
+$("tabNotes").onclick=function(){show("notes")};
+
+// ---- name gate
+function setWho(n){who=n;$("whoName").textContent=n||"—"}
+function openGate(){$("nameInput").value=who;$("gate").classList.add("open");$("nameInput").focus()}
+$("gateForm").addEventListener("submit",function(e){e.preventDefault();var n=$("nameInput").value.trim();if(!n)return;setWho(n);store.set("name",n);$("gate").classList.remove("open");pull();flush()});
+$("changeName").onclick=openGate;
+setWho(who); if(!who)openGate();
+
+// ---- keyboard
+document.addEventListener("keydown",function(e){
+  if(/INPUT|TEXTAREA/.test(e.target.tagName)||$("gate").classList.contains("open"))return;
+  if(e.code==="Space"){e.preventDefault();toggle()}
+  else if(e.key==="ArrowLeft"){seek(audio.currentTime+5)}
+  else if(e.key==="ArrowRight"){seek(audio.currentTime-5)}
+  else if(e.key==="Escape"){closeSheet()}
+});
+paintFlags();renderNotes();paintLock();pull();flush();if(API)setInterval(pull,30000);
+})();
+</script>
+</body>
+</html>
