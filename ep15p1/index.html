@@ -33,7 +33,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.6;padding-bottom:190px}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.6;padding-bottom:150px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
@@ -134,7 +134,7 @@ h1{font-size:1.25rem;font-weight:700;margin:0;text-wrap:balance}
   </div>
 
   <section id="scriptView">
-    <p class="hint">شغّل الصوت وتابع الكلمة الملوّنة. لتعليم خطأ: اضغط على الكلمة، ولو الخطأ في أكتر من كلمة اضغط على أول كلمة وبعدها آخر كلمة، ثم اضغط الزر الأحمر. أو اضغط «فيه خطأ هنا» وأنت تسمع.</p>
+    <p class="hint">شغّل الصوت وتابع الكلمة الملوّنة. اضغط على أي كلمة فيها خطأ عشان تعلّم عليها، واضغط عليها تاني عشان تشيل العلامة.</p>
     <div id="script"></div>
   </section>
 
@@ -150,24 +150,13 @@ h1{font-size:1.25rem;font-weight:700;margin:0;text-wrap:balance}
 
 <div class="dock">
   <div class="wrap">
-    <div id="sheet">
-      <div class="sh-top">
-        <div class="sh-word" id="shWord"></div>
-        <div class="sh-acts">
-          <button type="button" class="mini" id="shReplay">اسمعها</button>
-          <button type="button" class="mini danger" id="shDelete">حذف</button>
-          <button type="button" class="mini" id="shClose">تم</button>
-        </div>
-      </div>
-      <textarea id="comment" rows="1" placeholder="تعليق (اختياري): الصح إيه؟"></textarea>
-    </div>
     <div class="seek">
       <span id="cur">0:00</span>
       <div class="track"><input type="range" id="bar" min="0" max="1000" value="0" step="1" aria-label="موضع التشغيل"><div class="ticks" id="ticks"></div></div>
       <span id="dur">0:00</span>
     </div>
     <div class="ctl">
-      <button type="button" id="flagNow"><svg viewBox="0 0 24 24"><path d="M5 3v18h2v-7h5l1 2h6V5h-5l-1-2z"/></svg><span id="flagLabel">فيه خطأ هنا</span></button>
+      <button type="button" id="flagNow"><svg viewBox="0 0 24 24"><path d="M5 3v18h2v-7h5l1 2h6V5h-5l-1-2z"/></svg>فيه خطأ هنا</button>
       <div class="grp">
         <button type="button" class="ic" id="speed" aria-label="سرعة التشغيل">1x</button>
         <button type="button" class="ic" id="back" aria-label="رجوع 5 ثواني">−5</button>
@@ -246,8 +235,8 @@ function pull(){
     if(!j.ok)return;others=[];
     j.rows.forEach(function(r){var i=+r.w;if(!W[i])return;
       var e=Math.min(Math.max(i,+r.end||i),W.length-1);
-      if(r.by===who){if(noteAt(i)<0&&!queue.some(function(q){return q.w===i}))notes[i]={end:e,c:r.c,by:r.by,at:0}}
-      else others.push({w:i,end:e,by:r.by,c:r.c})});
+      if(r.by===who){if(!notes[i]&&!queue.some(function(q){return q.w===i}))notes[i]={end:i,c:"",by:r.by,at:0}}
+      else others.push({w:i,end:i,by:r.by})});
     store.set("notes",JSON.stringify(notes));paintFlags();renderNotes();
   }).catch(function(){});
 }
@@ -286,8 +275,8 @@ $("bar").addEventListener("input",function(){dragging=true;$("cur").textContent=
 $("bar").addEventListener("change",function(){dragging=false;seek(this.value/1000*dur())});
 
 // ---- flags and selection
-var selA=-1, selB=-1, openN=-1; // pending selection range; start index of the note shown in the sheet
-function endOf(k){var n=notes[k];return n&&n.end>=k?Math.min(n.end,W.length-1):+k}
+var selA=-1, selB=-1;
+function endOf(k){return +k}
 function noteAt(i){for(var k in notes){if(i>=+k&&i<=endOf(+k))return +k}return -1}
 function phrase(a,b){var t=[];for(var k=a;k<=b;k++)t.push(W[k].t);return t.join(" ")}
 function paintFlags(){
@@ -306,57 +295,35 @@ function ctxNode(a,b,n){var c=ctx(a,b,n),f=document.createDocumentFragment();
   f.appendChild(document.createTextNode(c[0]+" "));var e=document.createElement("b");e.textContent=phrase(a,b);f.appendChild(e);
   f.appendChild(document.createTextNode(" "+c[1]));return f}
 
-// ---- sheet
-function showSheet(){
-  var pending=selA>=0, a=pending?selA:openN, b=pending?selB:(openN>=0?endOf(openN):-1), sh=$("sheet");
-  $("flagLabel").textContent=pending?"علّم المحدد":"فيه خطأ هنا";
-  if(a<0||(!pending&&!notes[openN])){sh.classList.remove("open");return}
-  var sw=$("shWord");sw.textContent="";sw.appendChild(ctxNode(a,b,pending?1:2));
-  var sm=document.createElement("small");sm.textContent=fmt(W[a].s);sw.appendChild(sm);
-  $("comment").style.display=pending?"none":"";
-  if(!pending&&document.activeElement!==$("comment"))$("comment").value=notes[openN].c||"";
-  $("shDelete").style.display=pending?"none":"";
-  $("shClose").textContent=pending?"إلغاء التحديد":"تم";
-  sh.classList.add("open");
+// ---- tap a word to flag it, tap again to unflag
+function closeSheet(){}
+function toggleWord(i,onlyAdd){
+  if(notes[i]){if(onlyAdd)return;delete notes[i];save(i,true)}
+  else{notes[i]={end:i,c:"",by:who,at:Date.now()};save(i)}
 }
-function closeSheet(){selA=selB=-1;openN=-1;paintFlags();showSheet()}
-$("shClose").onclick=closeSheet;
-$("shDelete").onclick=function(){if(openN<0)return;var i=openN;delete notes[i];openN=-1;save(i,true);showSheet();toast("اتحذفت الملاحظة")};
-$("shReplay").onclick=function(){var a=selA>=0?selA:openN;if(a<0)return;seek(W[a].s-1.2);if(audio.paused)toggle()};
-$("comment").addEventListener("input",function(){if(openN<0||!notes[openN])return;notes[openN].c=this.value;var i=openN;
-  clearTimeout(this.h);this.h=setTimeout(function(){save(i)},600)});
-scriptEl.addEventListener("click",function(e){
-  var s=e.target.closest(".w");if(!s)return;var i=+s.dataset.i,k=noteAt(i);
-  if(selA<0&&k>=0){openN=k;seek(W[k].s);paintFlags();showSheet();return}
-  openN=-1;
-  if(selA<0){selA=selB=i}
-  else if(i>=selA&&i<=selB){selA=selB=-1}
-  else{selA=Math.min(selA,i);selB=Math.max(selB,i)}
-  if(selA>=0)seek(W[selA].s);
-  paintFlags();showSheet();
-});
+scriptEl.addEventListener("click",function(e){var s=e.target.closest(".w");if(s)toggleWord(+s.dataset.i)});
 $("flagNow").onclick=function(){
-  var a,b;
-  if(selA>=0){a=selA;b=selB}
-  else{a=idxAt(Math.max(0,audio.currentTime-(audio.paused?0:0.8)));if(a<0)a=0;b=a;
-    var k=noteAt(a);if(k>=0){openN=k;showSheet();toast("الموضع ده متعلّم عليه قبل كده");return}}
-  var keep="";
-  Object.keys(notes).forEach(function(k){k=+k;if(k<=b&&endOf(k)>=a){if(notes[k].c)keep=keep||notes[k].c;if(k!==a){delete notes[k];push(k,true)}}});
-  notes[a]={end:b,c:keep,by:who,at:Date.now()};
-  selA=selB=-1;openN=a;save(a);showSheet();
-  toast(a===b?"اتعلّم على «"+W[a].t+"»":"اتعلّم على "+(b-a+1)+" كلمات");
+  var i=idxAt(Math.max(0,audio.currentTime-(audio.paused?0:0.8)));if(i<0)i=0;
+  toggleWord(i,true);toast("اتعلّم على «"+W[i].t+"»");
 };
 
-// ---- notes view
+// ---- notes view: neighbouring flagged words show as one row
+function groups(list,by,mine){
+  var out=[],g=null;
+  list.sort(function(a,b){return a-b}).forEach(function(i){
+    if(g&&i===g.end+1&&W[i].p===W[g.w].p)g.end=i;else{g={w:i,end:i,by:by,mine:mine};out.push(g)}});
+  return out;
+}
 function entries(){
-  var a=Object.keys(notes).map(function(i){var n=notes[i];return{w:+i,end:endOf(+i),by:n.by||who,c:n.c||"",mine:true}});
-  if(showAll)a=a.concat(others);
+  var a=groups(Object.keys(notes).map(Number),who,true);
+  if(showAll){var per={};others.forEach(function(x){(per[x.by]=per[x.by]||[]).push(x.w)});
+    Object.keys(per).forEach(function(b){a=a.concat(groups(per[b],b,false))})}
   return a.sort(function(x,y){return x.w-y.w||(x.mine?-1:1)});
 }
 function renderNotes(){
   var list=$("noteList");list.textContent="";
   var es=entries();
-  if(!es.length){var e=document.createElement("div");e.className="empty";e.textContent="لسه مفيش ملاحظات. ارجع للنص وحدد الكلمات اللي فيها خطأ.";list.appendChild(e);$("export").style.display="none";return}
+  if(!es.length){var e=document.createElement("div");e.className="empty";e.textContent="لسه مفيش ملاحظات. ارجع للنص واضغط على أي كلمة فيها خطأ.";list.appendChild(e);$("export").style.display="none";return}
   es.forEach(function(n){var i=n.w,d=document.createElement("div");d.className="note";
     var also=es.filter(function(x){return x!==n&&x.w<=n.end&&x.end>=n.w}).length;
     var p=document.createElement("button");p.type="button";p.className="play";p.setAttribute("aria-label","اسمع الموضع");p.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -364,17 +331,16 @@ function renderNotes(){
     var c=document.createElement("div");c.className="ctx";c.appendChild(ctxNode(i,n.end,3));
     var t=document.createElement("span");t.className="time";t.textContent=fmt(W[i].s);
     var m=document.createElement("div");m.className="meta";
-    if(n.c){var cm=document.createElement("span");cm.className="type";cm.textContent=n.c;m.appendChild(cm);m.appendChild(document.createTextNode(" · "))}
     m.appendChild(document.createTextNode(n.by+(also?" · "+(also+1)+" مراجعين علّموا هنا":"")));
     d.appendChild(p);d.appendChild(c);d.appendChild(t);d.appendChild(m);
-    if(n.mine){var ed=document.createElement("button");ed.type="button";ed.className="edit";ed.textContent="تعديل";
-      ed.onclick=function(){show("script");selA=selB=-1;openN=i;paintFlags();showSheet();W[i].el.scrollIntoView({block:"center"})};d.appendChild(ed)}
+    if(n.mine){var ed=document.createElement("button");ed.type="button";ed.className="edit";ed.textContent="حذف";
+      ed.onclick=function(){for(var k=n.w;k<=n.end;k++){if(notes[k]){delete notes[k];push(k,true)}}save()};d.appendChild(ed)}
     list.appendChild(d)});
 }
 function exportText(){
-  var rows=[["الملف","الوقت","الكلمات","السياق","التعليق","المراجع"].join("\t")];
+  var rows=[["الملف","الوقت","الكلمات","السياق","المراجع"].join("\t")];
   entries().forEach(function(n){var c=ctx(n.w,n.end,3),ph=phrase(n.w,n.end);
-    rows.push([EP,fmt(W[n.w].s),ph,(c[0]+" ["+ph+"] "+c[1]).trim(),(n.c||"").replace(/\s+/g," "),n.by||""].join("\t"))});
+    rows.push([EP,fmt(W[n.w].s),ph,(c[0]+" ["+ph+"] "+c[1]).trim(),n.by||""].join("\t"))});
   return rows.join("\n");
 }
 if(API)$("allBtn").style.display="";
